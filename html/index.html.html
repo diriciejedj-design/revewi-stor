@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>REViEW STORE | OFFICIAL</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root { --main-color: #000; --accent-color: #ff3b30; --bg-gray: #f9f9f9; }
+        body { font-family: 'Tajawal', sans-serif; margin: 0; background: #fff; color: #333; -webkit-tap-highlight-color: transparent; }
+
+        header { padding: 15px 10px; background: #fff; text-align: center; border-bottom: 1px solid #eee; position: sticky; top: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; }
+        
+        .brand-container { display: flex; flex-direction: column; align-items: center; cursor: pointer; }
+        .brand-name { font-size: 26px; font-weight: 900; line-height: 1.1; letter-spacing: 2px; text-transform: uppercase; color: #000; }
+        .brand-sub { font-size: 22px; font-weight: 700; letter-spacing: 4px; color: #333; }
+
+        .banner-black { background: #000; color: #fff; width: 100%; padding: 10px 0; text-align: center; font-size: 13px; font-weight: 700; }
+
+        .cart-trigger { position: absolute; left: 20px; cursor: pointer; font-size: 20px; background: none; border: none; }
+        #cart-count { position: absolute; top: -5px; right: -8px; background: var(--accent-color); color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 50%; font-weight: 900; }
+
+        .store-front { max-width: 1200px; margin: 20px auto; padding: 0 15px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; }
+        @media (min-width: 768px) { .store-front { grid-template-columns: repeat(4, 1fr); } }
+
+        /* حركة المنتج عند الوقوف عليه بدون ظل */
+        .product-card { cursor: pointer; transition: 0.4s ease-in-out; text-align: center; }
+        .product-card img { width: 100%; border-radius: 12px; aspect-ratio: 1/1.2; object-fit: cover; transition: 0.4s ease-in-out; }
+        .product-card:hover img { transform: scale(1.03); } /* تكبير بسيط جداً يعطي فخامة */
+        
+        .product-card h3 { font-size: 13px; margin: 10px 0; font-weight: 700; }
+        .price-container { display: flex; gap: 8px; align-items: center; justify-content: center; margin-bottom: 10px; }
+        .price-new { font-weight: 900; color: #000; }
+        .price-old { text-decoration: line-through; color: #999; font-size: 12px; }
+
+        #product-detail-page { display: none; max-width: 1000px; margin: 0 auto; padding: 15px; }
+        .product-layout { display: flex; flex-wrap: wrap; gap: 20px; }
+        .right-col { flex: 1; min-width: 100%; max-width: 380px; margin: 0 auto; position: relative; }
+        
+        .main-slider { position: relative; border-radius: 15px; overflow: hidden; background: #f5f5f5; margin-bottom: 10px; }
+        .main-slider img { width: 100%; display: block; aspect-ratio: 1/1.2; object-fit: cover; }
+        
+        .nav-arrow { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(255,255,255,0.8); border: none; width: 35px; height: 35px; border-radius: 50%; cursor: pointer; font-size: 18px; display: flex; align-items: center; justify-content: center; z-index: 10; font-weight: bold; }
+        .nav-arrow.prev { right: 10px; }
+        .nav-arrow.next { left: 10px; }
+
+        .thumb-gallery { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 5px; }
+        .thumb-gallery img { width: 60px; height: 75px; border-radius: 8px; object-fit: cover; cursor: pointer; border: 2px solid transparent; }
+        .thumb-gallery img.active { border-color: #000; }
+
+        .left-col { flex: 1; min-width: 100%; display: flex; flex-direction: column; gap: 15px; }
+        .selection-box { background: var(--bg-gray); padding: 15px; border-radius: 15px; border: 1px solid #eee; }
+        .chips { display: flex; gap: 8px; margin: 10px 0; flex-wrap: wrap; }
+        .chip { padding: 8px 15px; border: 1px solid #ddd; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 700; background: #fff; }
+        .chip.active { background: #000; color: #fff; border-color: #000; }
+        
+        .color-dot { width: 25px; height: 25px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px #ccc; display: inline-block; cursor: pointer; }
+        .color-dot.active { box-shadow: 0 0 0 2px #000; }
+
+        .black-btn { background: #000; color: #fff; width: 100%; padding: 16px; border: none; border-radius: 12px; font-size: 17px; font-weight: 900; cursor: pointer; }
+
+        #cart-sidebar { position: fixed; top: 0; left: -100%; width: 100%; max-width: 350px; height: 100%; background: #fff; z-index: 2000; transition: 0.4s; padding: 20px; box-sizing: border-box; }
+        #cart-sidebar.open { left: 0; }
+        .checkout-section { display: none; margin-top: 20px; padding: 15px; border-top: 2px solid #000; }
+        input, textarea, select { width: 100%; padding: 14px; border: 1px solid #eee; border-radius: 10px; font-family: 'Tajawal'; margin-bottom: 10px; box-sizing: border-box; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="brand-container" onclick="goHome()">
+        <div class="brand-name">REViEW</div>
+        <div class="brand-sub">STOR</div>
+    </div>
+    <button class="cart-trigger" onclick="toggleCart()">
+        🛒 <span id="cart-count">0</span>
+    </button>
+</header>
+
+<div class="banner-black">🔥 خصومات لفترة محدودة | </div>
+
+<div id="home-page" class="store-front">
+    <div class="product-card" onclick="openProduct('tshirt-bw')">
+        <img src="https://cotmasr.com/cdn/shop/files/F-Black_White_2.jpg?v=1766585380&width=990">
+        <h3>STREETWEAR T-SHIRT</h3>
+        <div class="price-container"><span class="price-new">500 EGP</span> <span class="price-old">1000 EGP</span></div>
+    </div>
+    <div class="product-card" onclick="openProduct('hoodie-colors')">
+        <img src="https://cotmasr.com/cdn/shop/files/Black-3_3.jpg?v=1762947454&width=990">
+        <h3>PREMIUM BASIC HOODIE</h3>
+        <div class="price-container"><span class="price-new">500 EGP</span> <span class="price-old">850 EGP</span></div>
+    </div>
+    <div class="product-card" onclick="openProduct('sweatshirt-burgundy')">
+        <img src="https://cotmasr.com/cdn/shop/files/ChatGPT_Image_Mar_6_2026_10_52_28_PM.png?v=1772983057&width=990">
+        <h3>OVERSIZE PREMIUM SWEATSHIRT</h3>
+        <div class="price-container"><span class="price-new">500 EGP</span> <span class="price-old">750 EGP</span></div>
+    </div>
+</div>
+
+<div id="product-detail-page">
+    <div class="product-layout">
+        <div class="right-col">
+            <button class="nav-arrow next" onclick="moveSlide(1)">❮</button>
+            <div class="main-slider"><img id="slider-img" src=""></div>
+            <button class="nav-arrow prev" onclick="moveSlide(-1)">❯</button>
+            <div class="thumb-gallery" id="thumb-container"></div>
+        </div>
+        <div class="left-col">
+            <h1 id="p-title" style="margin:0; font-size:24px; font-weight:900;"></h1>
+            <div id="p-price-area" style="margin:10px 0; font-size:20px; font-weight:900;"></div>
+            <div class="selection-box">
+                <p style="font-weight:700;">المقاس:</p>
+                <div class="chips">
+                    <div class="chip" onclick="selectChip(this)">M</div>
+                    <div class="chip active" onclick="selectChip(this)">L</div>
+                    <div class="chip" onclick="selectChip(this)">XL</div>
+                    <div class="chip" onclick="selectChip(this)">2XL</div>
+                </div>
+                <p style="font-weight:700;">اللون:</p>
+                <div class="chips" id="color-chips"></div>
+                <button class="black-btn" onclick="addToCart()">إضافة للسلة 🛒</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="cart-sidebar">
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #eee; padding-bottom:15px;">
+        <h3>حقيبة التسوق</h3>
+        <button onclick="toggleCart()" style="border:none; background:none; font-size:20px;">✕</button>
+    </div>
+    <div id="cart-items-list" style="margin-top:20px; overflow-y:auto; height:calc(100% - 180px);"></div>
+    <div style="border-top:1px solid #eee; padding-top:15px;">
+        <div style="display:flex; justify-content:space-between; font-weight:900;">
+            <span>الإجمالي:</span>
+            <span id="cart-total">0 EGP</span>
+        </div>
+        <button class="black-btn" style="margin-top:15px;" onclick="showCheckout()">شراء الان</button>
+    </div>
+</div>
+
+<div id="checkout-page" class="checkout-section">
+    <h3 style="text-align:center; font-weight:900; margin-bottom:20px;">بيانات المستلم</h3>
+    <form id="orderForm" action="https://formspree.io/f/maqpwyqb" method="POST">
+        <input type="text" name="الاسم" placeholder="الاسم بالكامل" required>
+        <input type="tel" name="الموبايل" placeholder="رقم الموبايل" required>
+        <input type= "tel" name="المحافظة" placeholder="المحافظه" required>
+    
+     </select>
+        <textarea name="العنوان" placeholder="العنوان بالتفصيل" required></textarea>
+        <input type="hidden" name="الطلبات" id="hidden-cart-data">
+        <button type="submit" class="black-btn">تأكيد الطلب الآن</button>
+    </form>
+</div>
+
+<script>
+    const products = { 
+        'tshirt-bw': { title: "STREETWEAR T-SHIRT", newPrice: 500, images: { 'أسود': ["https://cotmasr.com/cdn/shop/files/F-Black_White_2.jpg?v=1766585380&width=990", "https://cotmasr.com/cdn/shop/files/B-Black-_-White.jpg?v=1766585379&width=990"], 'أبيض': ["https://cotmasr.com/cdn/shop/files/B-White_1.jpg?v=1766585379&width=990"] }, colors: [{name:'أسود', hex:'#000'}, {name:'أبيض', hex:'#fff'}] },
+        'hoodie-colors': { title: "PREMIUM BASIC HOODIE", newPrice: 500, images: { 'أسود': ["https://cotmasr.com/cdn/shop/files/Black-3_3.jpg?v=1762947454&width=990"], 'نبيتي': ["https://cotmasr.com/cdn/shop/files/Dark-Red-4_3.jpg?v=1764241293&width=990"], 'رمادي': ["https://cotmasr.com/cdn/shop/files/WhatsApp_Image_2025-12-31_at_10.06.09_PM_1.jpg?v=1767434576&width=990"], 'أبيض': ["https://cotmasr.com/cdn/shop/files/White-5.jpg?v=1762947406&width=990"] }, colors: [{name:'أسود', hex:'#000'}, {name:'أبيض', hex:'#fff'}, {name:'رمادي', hex:'#888'}, {name:'نبيتي', hex:'#800000'}] },
+        'sweatshirt-burgundy': { title: "OVERSIZE PREMIUM SWEATSHIRT", newPrice: 500, images: { 'نبيتي': ["https://cotmasr.com/cdn/shop/files/ChatGPT_Image_Mar_6_2026_10_52_28_PM.png?v=1772983057&width=990"] }, colors: [{name:'نبيتي', hex:'#800000'}] }
+    };
+
+    let cart = []; let selectedColor = ''; let selectedSize = 'L'; let activeImgList = []; let currentImgIndex = 0;
+
+    function openProduct(id) {
+        const p = products[id];
+        document.getElementById('p-title').innerText = p.title;
+        document.getElementById('p-price-area').innerText = p.newPrice + " EGP";
+        selectedColor = p.colors[0].name; activeImgList = p.images[selectedColor]; currentImgIndex = 0;
+        updateSlider();
+        const colorCont = document.getElementById('color-chips'); colorCont.innerHTML = '';
+        p.colors.forEach(c => colorCont.innerHTML += `<span class="color-dot ${selectedColor===c.name?'active':''}" style="background:${c.hex}" onclick="selectColor(this, '${id}', '${c.name}')"></span>`);
+        
+        document.getElementById('home-page').style.display = 'none';
+        document.getElementById('product-detail-page').style.display = 'block';
+        window.scrollTo(0,0);
+    }
+
+    function selectColor(el, pid, colorName) {
+        selectedColor = colorName; activeImgList = products[pid].images[colorName]; currentImgIndex = 0;
+        document.querySelectorAll('.color-dot').forEach(d => d.classList.remove('active')); el.classList.add('active');
+        updateSlider();
+    }
+
+    function updateSlider() {
+        document.getElementById('slider-img').src = activeImgList[currentImgIndex];
+        const thumbCont = document.getElementById('thumb-container'); thumbCont.innerHTML = '';
+        activeImgList.forEach((src, idx) => thumbCont.innerHTML += `<img src="${src}" class="${idx===currentImgIndex?'active':''}" onclick="setSlide(${idx})">`);
+    }
+
+    function moveSlide(dir) { currentImgIndex = (currentImgIndex + dir + activeImgList.length) % activeImgList.length; updateSlider(); }
+    function setSlide(idx) { currentImgIndex = idx; updateSlider(); }
+
+    function selectChip(el) {
+        selectedSize = el.innerText;
+        el.parentElement.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+        el.classList.add('active');
+    }
+
+    function addToCart() {
+        cart.push({ title: document.getElementById('p-title').innerText, price: 500, color: selectedColor, size: selectedSize });
+        updateCartUI(); toggleCart();
+    }
+
+    function updateCartUI() {
+        document.getElementById('cart-count').innerText = cart.length;
+        const list = document.getElementById('cart-items-list'); let total = 0; list.innerHTML = '';
+        cart.forEach(item => { total += item.price; list.innerHTML += `<div style="border-bottom:1px solid #eee; padding:10px 0;"><b>${item.title}</b><br>${item.color} | ${item.size}</div>`; });
+        document.getElementById('cart-total').innerText = total + " EGP";
+    }
+
+    function toggleCart() { document.getElementById('cart-sidebar').classList.toggle('open'); }
+    function goHome() { 
+        document.getElementById('product-detail-page').style.display = 'none'; 
+        document.getElementById('checkout-page').style.display = 'none'; 
+        document.getElementById('home-page').style.display = 'grid'; 
+    }
+    
+    function showCheckout() { 
+        toggleCart(); 
+        document.getElementById('product-detail-page').style.display = 'none'; 
+        document.getElementById('checkout-page').style.display = 'block'; 
+        document.getElementById('hidden-cart-data').value = cart.map(c => `${c.title} (${c.color}-${c.size})`).join(', ');
+    }
+</script>
+</body>
+</html>
